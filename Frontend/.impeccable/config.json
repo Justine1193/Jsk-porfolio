@@ -1,0 +1,32 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-28T12:46:10.799Z",
+        "reason": "agent triage: project's established design system already sets Inter Tight for all UI labels (15+ pre-existing rules in src/index.css); new lens labels match it for consistency"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/edition.css"
+        ],
+        "createdAt": "2026-11-28T12:52:53.621Z",
+        "reason": "agent triage: wordmark fade carries over the existing hero's sand-to-transparent JUSTINE gradient (HeroScrollExperience wm-grad), kept for continuity"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "cursor-zoo.html"
+        ],
+        "createdAt": "2026-12-02T05:15:52.820Z",
+        "reason": "assistant: paper color #F4F0E6 is the portfolio's existing --nb-paper token in src/notebook.css, matched deliberately so the zoo belongs to the notebook"
+      }
+    ]
+  }
+}

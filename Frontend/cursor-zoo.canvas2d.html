@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cursor Zoo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#F4F0E6; --grid:#D7E0EA; --graphite:#2A2A2A; --pencil:#6E6B64; --ink:#2643A6; --hl:#F3DF63; --red:#C8443B; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { height:100%; overflow:hidden; color:var(--graphite); cursor:none;
+    font:15px/1.5 'IBM Plex Sans', system-ui, sans-serif;
+    background-color:var(--paper);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:28px 28px; }
+  ::selection { background:var(--hl); color:var(--graphite); }
+  canvas { position:fixed; inset:0; width:100%; height:100%; }
+  header { position:fixed; top:22px; left:28px; max-width:34ch; pointer-events:none; }
+  h1 { font:400 44px/1 'Caveat Brush', cursive; letter-spacing:.01em; }
+  #desc { margin-top:8px; color:var(--pencil); text-wrap:balance; }
+  nav { position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:center; gap:4px;
+    padding:10px 16px 14px; background:var(--paper); border-top:1px solid var(--graphite); cursor:default; }
+  nav button { all:unset; cursor:pointer; padding:6px 14px; font:500 13px 'IBM Plex Mono', monospace;
+    color:var(--pencil); border-bottom:2px solid transparent; transition:color .2s cubic-bezier(.16,1,.3,1), border-color .2s cubic-bezier(.16,1,.3,1); }
+  nav button:hover { color:var(--graphite); }
+  nav button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  nav button[aria-pressed=true] { color:var(--ink); border-color:var(--ink); }
+  @media (max-width:640px){ nav{ flex-wrap:wrap; } h1{font-size:34px} }
+  @media (prefers-reduced-motion:reduce){ nav button{transition:none} }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header><h1>Cursor Zoo</h1><p id="desc"></p></header>
+<nav id="nav" aria-label="Exhibits"></nav>
+
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W, H, DPR;
+function resize(){ DPR = Math.min(devicePixelRatio||1, 2); W = innerWidth; H = innerHeight;
+  cv.width = W*DPR; cv.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
+resize();
+
+const C = { paper:'#F4F0E6', graphite:'#2A2A2A', pencil:'#6E6B64', ink:'#2643A6', hl:'#F3DF63', red:'#C8443B', tape:'#E8DCC2' };
+const m = { x:W/2, y:H/2, down:false, moved:false };
+addEventListener('pointermove', e => { m.x=e.clientX; m.y=e.clientY; m.moved=true; });
+addEventListener('pointerdown', e => { if(e.target.closest?.('nav')) return; m.x=e.clientX; m.y=e.clientY; m.down=true; m.moved=true; current.click?.(m.x,m.y); });
+addEventListener('pointerup', () => m.down=false);
+
+const rnd = (a,b)=>a+Math.random()*(b-a);
+const lerp = (a,b,t)=>a+(b-a)*t;
+const dot=(x,y,r,fill)=>{ ctx.fillStyle=fill; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); };
+function outline(w=2, col=C.graphite){ ctx.strokeStyle=col; ctx.lineWidth=w; ctx.lineCap='round'; ctx.lineJoin='round'; }
+
+/* ---------- Snake ---------- */
+function Snake(){
+  const START=16, MAX=90, seg=Array.from({length:START},()=>({x:W/2,y:H/2}));
+  const bugs=[]; let t=0, strike=0, eaten=0, grow=0, gulp=0, nextBug=20;
+  const pad=70, bottom=H-80;
+  function spawn(){ if(bugs.length>=3) return;
+    let x,y,tries=0; do{ x=rnd(pad,W-pad); y=rnd(110,Math.max(160,bottom)); tries++; }while(tries<20&&Math.hypot(x-seg[0].x,y-seg[0].y)<120);
+    bugs.push({x,y,a:rnd(0,7),ph:rnd(0,7),flee:0,born:t}); }
+  spawn(); spawn();
+  return {
+    desc:'Follows the cursor in an S-curve and eats the berries that sprout on the page. Click to strike.',
+    click(){ strike=14 },
+    update(){
+      t++; if(strike>0) strike--; if(gulp>0) gulp--;
+      const h=seg[0], dx=m.x-h.x, dy=m.y-h.y, d=Math.hypot(dx,dy)||1;
+      const sp=Math.min(d*.12,strike?22:12), wob=d>24?Math.cos(t*.2)*2.2:0;
+      h.x+=dx/d*sp - dy/d*wob; h.y+=dy/d*sp + dx/d*wob;
+      for(let i=1;i<seg.length;i++){ const a=seg[i-1], b=seg[i], ddx=a.x-b.x, ddy=a.y-b.y, dd=Math.hypot(ddx,ddy)||1;
+        b.x=a.x-ddx/dd*10; b.y=a.y-ddy/dd*10; }
+      // berries: a gentle wobble, eaten when the mouth reaches them
+      const hd=Math.atan2(h.y-seg[2].y,h.x-seg[2].x), mx=h.x+Math.cos(hd)*14, my=h.y+Math.sin(hd)*14;
+      for(let i=bugs.length-1;i>=0;i--){ const b=bugs[i];
+        if(Math.hypot(b.x-mx,b.y-my)<(strike?30:20)){ bugs.splice(i,1); eaten++; grow+=3; gulp=14; nextBug=t+50; } }
+      if(grow>0 && seg.length<MAX && t%3===0){ const tail=seg[seg.length-1]; seg.push({x:tail.x,y:tail.y}); grow--; }
+      if(bugs.length<2 && t>nextBug){ spawn(); nextBug=t+90; }
+    },
+    draw(){
+      // berries
+      for(const b of bugs){ const age=Math.min(1,(t-b.born)/14), r=7*age, wob=Math.sin(t*.08+b.ph)*1.2;
+        ctx.save(); ctx.translate(b.x,b.y+wob);
+        outline(1.6); ctx.beginPath(); ctx.moveTo(0,-r); ctx.quadraticCurveTo(2,-r-5,6,-r-6); ctx.stroke();
+        ctx.fillStyle=C.red; ctx.strokeStyle=C.graphite; ctx.lineWidth=1.8; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill(); ctx.stroke();
+        dot(-r*.3,-r*.3,r*.2,C.paper);
+        ctx.restore(); }
+      // body
+      const N=seg.length;
+      const rad=i=>i<3?7.5+i*.8:Math.max(1.5,9.5*(1-Math.pow((i-3)/(N-3),1.6)));
+      for(let i=N-1;i>=1;i--){ const s=seg[i]; dot(s.x,s.y,rad(i)+1.6,C.graphite); }
+      for(let i=N-1;i>=1;i--){ const s=seg[i]; dot(s.x,s.y,rad(i),i%6<3?C.ink:C.hl); }
+      for(let i=3;i<N-2;i+=6){ const s=seg[i], p=seg[i-1]; const a=Math.atan2(p.y-s.y,p.x-s.x);
+        ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(a); ctx.fillStyle=C.graphite; const r=rad(i)*.55;
+        ctx.beginPath(); ctx.moveTo(r,0); ctx.lineTo(0,r*.8); ctx.lineTo(-r,0); ctx.lineTo(0,-r*.8); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      // a lump travelling down the body after each meal
+      if(gulp>0){ const gi=Math.round((14-gulp)/14*Math.min(10,N-2))+1; const s=seg[Math.min(gi,N-1)]; dot(s.x,s.y,rad(gi)+2.5,C.red); }
+      // head
+      const h=seg[0], n=seg[2], a=Math.atan2(h.y-n.y,h.x-n.x);
+      ctx.save(); ctx.translate(h.x,h.y); ctx.rotate(a);
+      const open=strike?6:(gulp>8?4:0);
+      ctx.fillStyle=C.ink; ctx.strokeStyle=C.graphite; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(-6,-8); ctx.quadraticCurveTo(10,-9-open*.3,17,-2-open); ctx.lineTo(17,2+open);
+      ctx.quadraticCurveTo(10,9+open*.3,-6,8); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if(open){ ctx.fillStyle=C.red; ctx.beginPath(); ctx.moveTo(16,-open); ctx.lineTo(7,0); ctx.lineTo(16,open); ctx.fill(); }
+      for(const s of[-1,1]){ dot(5,s*4.5,3.3,C.hl); dot(5.6,s*4.5,1.7,C.graphite); }
+      const flick=Math.max(0,Math.sin(t*.12)*14), f=open?4:flick;
+      outline(1.6,C.red); ctx.beginPath(); ctx.moveTo(17,0); ctx.lineTo(17+f,0);
+      if(f>4){ ctx.moveTo(17+f,0); ctx.lineTo(21+f,-3); ctx.moveTo(17+f,0); ctx.lineTo(21+f,3); } ctx.stroke();
+      ctx.restore();
+      // pencilled tally in the margin, like a note, not a scoreboard
+      if(eaten){ ctx.fillStyle=C.pencil; ctx.font='400 24px "Caveat Brush", cursive'; ctx.textAlign='right';
+        ctx.fillText(eaten+(eaten===1?' berry eaten':' berries eaten'), W-28, 44); ctx.textAlign='left'; }
+    }
+  };
+}
+
+/* margin note in pencil, top-right: the quiet tally for every animal */
+function note(s){ ctx.fillStyle=C.pencil; ctx.font='400 24px "Caveat Brush", cursive'; ctx.textAlign='right';
+  ctx.fillText(s,W-28,44); ctx.textAlign='left'; }
+const plural=(n,one,many)=>n+' '+(n===1?one:many);
+
+/* ---------- Moths: light a candle and they leave you for it ---------- */
+function Moths(){
+  const F=Array.from({length:44},()=>({x:rnd(0,W),y:rnd(0,H),vx:0,vy:0,ph:rnd(0,7),s:rnd(.7,1.2)}));
+  const lamps=[]; let t=0, lit=0;
+  return {
+    desc:'Moths circle the cursor like a lamp. Click to light a candle and they will leave you for it.',
+    click(x,y){ lamps.push({x,y,life:420}); if(lamps.length>3) lamps.shift(); lit++;
+      for(const f of F){ f.vx+=rnd(-3,3); f.vy+=rnd(-3,3); } },
+    update(){ t++;
+      for(let i=lamps.length-1;i>=0;i--){ lamps[i].life--; if(lamps[i].life<=0) lamps.splice(i,1); }
+      for(const f of F){
+        let tx=m.x, ty=m.y, R=110, bd=Infinity;
+        for(const l of lamps){ const d=Math.hypot(l.x-f.x,l.y-f.y); if(d<bd){ bd=d; tx=l.x; ty=l.y-18; R=60; } }
+        const dx=tx-f.x, dy=ty-f.y, d=Math.hypot(dx,dy)||1, pull=d>R?.05:-.03;
+        f.vx += dx/d*pull + (-dy/d)*.07 + Math.cos(t*.03+f.ph)*.06;
+        f.vy += dy/d*pull + ( dx/d)*.07 + Math.sin(t*.04+f.ph)*.06;
+        f.vx*=.95; f.vy*=.95; f.x+=f.vx; f.y+=f.vy; } },
+    draw(){
+      ctx.fillStyle=C.hl; ctx.beginPath(); ctx.arc(m.x,m.y,20,0,7); ctx.fill();
+      for(const l of lamps){ const fade=Math.min(1,l.life/60), flick=Math.sin(t*.3+l.x)*1.5;
+        ctx.globalAlpha=fade;
+        dot(l.x,l.y-20,24+flick,C.hl);
+        ctx.fillStyle=C.paper; ctx.strokeStyle=C.graphite; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(l.x-7,l.y-12,14,22,2); ctx.fill(); ctx.stroke();
+        outline(1.4); ctx.beginPath(); ctx.moveTo(l.x,l.y-12); ctx.lineTo(l.x,l.y-17); ctx.stroke();
+        ctx.fillStyle=C.red; ctx.beginPath(); ctx.moveTo(l.x,l.y-30-flick*.5); ctx.quadraticCurveTo(l.x+6,l.y-21,l.x,l.y-16); ctx.quadraticCurveTo(l.x-6,l.y-21,l.x,l.y-30-flick*.5); ctx.fill();
+        ctx.globalAlpha=1; }
+      for(const f of F){ const a=Math.atan2(f.vy,f.vx), flap=Math.sin(t*.7+f.ph)*.6+.9;
+        ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(a);
+        ctx.fillStyle=C.paper; ctx.strokeStyle=C.graphite; ctx.lineWidth=1.2;
+        for(const s of[-1,1]){ ctx.beginPath(); ctx.ellipse(-1,s*4*flap,5*f.s,4*flap*f.s,s*.5,0,7); ctx.fill(); ctx.stroke(); }
+        ctx.fillStyle=C.graphite; ctx.beginPath(); ctx.ellipse(0,0,4*f.s,1.6*f.s,0,0,7); ctx.fill();
+        outline(1); ctx.beginPath(); ctx.moveTo(4*f.s,0); ctx.lineTo(8*f.s,-3); ctx.moveTo(4*f.s,0); ctx.lineTo(8*f.s,3); ctx.stroke();
+        ctx.restore(); }
+      if(lit) note(plural(lit,'candle lit','candles lit'));
+    }
+  };
+}
+
+/* ---------- Cat: bats a ball of yarn and unspools it ---------- */
+function Cat(){
+  const c={x:W*.3,y:H*.5,vx:0,vy:0,face:1,pounce:0,sit:0};
+  const yarn={x:W*.6,y:H*.55,vx:0,vy:0}, thread=[]; let t=0, bats=0, cool=0;
+  const top=110, bot=()=>H-70;
+  return {
+    desc:'The cursor is a laser dot and the cat cannot ignore it. Click to toss the yarn there.',
+    click(x,y){ c.pounce=18; yarn.x=x; yarn.y=y; yarn.vx=rnd(-2,2); yarn.vy=rnd(-2,2); },
+    update(){ t++; if(cool>0) cool--;
+      const dx=m.x-c.x, dy=m.y-c.y, d=Math.hypot(dx,dy);
+      if(d>60 && !c.pounce){ c.vx=lerp(c.vx,dx/d*Math.min(d*.05,9),.12); c.vy=lerp(c.vy,dy/d*Math.min(d*.05,9),.12); c.sit=0; }
+      else { c.vx*=.85; c.vy*=.85; c.sit++; }
+      if(c.pounce){ c.pounce--; c.vx+=dx/(d||1)*1.5; c.vy+=dy/(d||1)*1.5; }
+      c.x+=c.vx; c.y+=c.vy; if(Math.abs(c.vx)>.4) c.face=Math.sign(c.vx);
+      // paws bat the yarn
+      const px=c.x+c.face*30, py=c.y+14, yd=Math.hypot(yarn.x-px,yarn.y-py);
+      if(yd<26 && !cool && (Math.hypot(c.vx,c.vy)>1.5||c.pounce)){
+        const a=Math.atan2(yarn.y-py,yarn.x-px), sp=7+Math.hypot(c.vx,c.vy)*.8;
+        yarn.vx=Math.cos(a)*sp; yarn.vy=Math.sin(a)*sp; bats++; cool=12; }
+      yarn.x+=yarn.vx; yarn.y+=yarn.vy; yarn.vx*=.97; yarn.vy*=.97;
+      if(yarn.x<16||yarn.x>W-16){ yarn.vx*=-.7; yarn.x=Math.max(16,Math.min(W-16,yarn.x)); }
+      if(yarn.y<top||yarn.y>bot()){ yarn.vy*=-.7; yarn.y=Math.max(top,Math.min(bot(),yarn.y)); }
+      const last=thread[thread.length-1];
+      if(!last||Math.hypot(last.x-yarn.x,last.y-yarn.y)>5){ thread.push({x:yarn.x,y:yarn.y}); if(thread.length>160) thread.shift(); }
+    },
+    draw(){
+      // unspooled thread, then the ball
+      outline(1.4,C.ink); ctx.beginPath(); thread.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke();
+      dot(yarn.x,yarn.y,12,C.red); ctx.strokeStyle=C.graphite; ctx.lineWidth=1.8; ctx.beginPath(); ctx.arc(yarn.x,yarn.y,12,0,7); ctx.stroke();
+      outline(1.1,C.paper); const r0=(yarn.x+yarn.y)*.05;
+      for(let k=0;k<3;k++){ ctx.beginPath(); ctx.arc(yarn.x,yarn.y,7,r0+k*2.1,r0+k*2.1+1.4); ctx.stroke(); }
+      dot(m.x,m.y,5,C.red);
+      ctx.save(); ctx.translate(c.x,c.y); ctx.scale(c.face,1);
+      const run=Math.hypot(c.vx,c.vy), bob=Math.sin(t*.4)*run*.25, sitting=c.sit>20;
+      ctx.translate(0,bob);
+      outline(6,C.graphite); ctx.beginPath(); ctx.moveTo(-24,6);
+      ctx.quadraticCurveTo(-42,-4+Math.sin(t*.1)*10,-38,-26+Math.sin(t*.1+1)*6); ctx.stroke();
+      for(const [lx,ph] of [[-14,0],[-6,2],[12,1],[20,3]]){
+        const s=sitting?0:Math.sin(t*.45+ph)*run*1.2; ctx.beginPath(); ctx.moveTo(lx,10); ctx.lineTo(lx+s,24); ctx.stroke(); }
+      ctx.fillStyle=C.paper; ctx.strokeStyle=C.graphite; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.ellipse(0,2,28,16,0,0,7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle=C.graphite; for(const x of[-14,-2,10]) ctx.fillRect(x,-13,4,9);
+      ctx.fillStyle=C.paper;
+      ctx.beginPath(); ctx.arc(26,-6,14,0,7); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(16,-15); ctx.lineTo(18,-30); ctx.lineTo(26,-19); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(36,-15); ctx.lineTo(34,-30); ctx.lineTo(27,-19); ctx.closePath(); ctx.fill(); ctx.stroke();
+      const ex=m.x-c.x, ey=m.y-c.y, el=Math.hypot(ex,ey)||1, ox=ex/el*c.face*2.4, oy=ey/el*2.4;
+      const blink=(t%190)<7, wide=c.pounce>0;
+      for(const x of[21,32]){
+        if(blink){ outline(1.6); ctx.beginPath(); ctx.moveTo(x-3,-8); ctx.lineTo(x+3,-8); ctx.stroke(); }
+        else { dot(x,-8,wide?5:4.2,C.paper); ctx.strokeStyle=C.graphite; ctx.lineWidth=1.2; ctx.stroke(); dot(x+ox,-8+oy,wide?3.4:2.4,C.graphite); } }
+      dot(37,-2,2,C.red);
+      outline(1.1); for(const s of[-1,1]){ ctx.beginPath(); ctx.moveTo(35,-1+s*1); ctx.lineTo(46,-1+s*5); ctx.stroke(); ctx.beginPath(); ctx.moveTo(18,-1+s); ctx.lineTo(8,-1+s*5); ctx.stroke(); }
+      ctx.restore();
+      if(bats) note(plural(bats,'bat at the yarn','bats at the yarn'));
+    }
+  };
+}
+
+/* ---------- Jellyfish: sip plankton, release bubbles ---------- */
+function Jelly(){
+  const J=Array.from({length:6},()=>({x:rnd(0,W),y:rnd(0,H),vx:0,vy:0,s:rnd(.7,1.3),ph:rnd(0,7),dots:[],
+    tent:Array.from({length:6},()=>Array.from({length:13},()=>({x:0,y:0})))}));
+  const P=Array.from({length:34},()=>({x:rnd(0,W),y:rnd(100,H-60),vx:rnd(-.2,.2),vy:rnd(-.15,.15)}));
+  const bubbles=[]; let t=0, eaten=0;
+  const respawn=p=>{ p.x=rnd(0,W); p.y=rnd(100,H-60); };
+  return {
+    desc:'Pulses toward the cursor, sipping plankton on the way. Click to send a shockwave.',
+    click(x,y){ for(const j of J){ const a=Math.atan2(j.y-y,j.x-x); j.vx+=Math.cos(a)*10; j.vy+=Math.sin(a)*10; } },
+    update(){ t++;
+      for(const p of P){ p.x+=p.vx+Math.sin(t*.02+p.y)*.2; p.y+=p.vy+Math.cos(t*.02+p.x)*.15;
+        if(p.x<-10||p.x>W+10||p.y<90||p.y>H-50) respawn(p); }
+      for(const j of J){ const pulse=Math.sin(t*.06+j.ph), dx=m.x-j.x, dy=m.y-j.y, d=Math.hypot(dx,dy)||1;
+        if(pulse>.9){ const k=d>100?1.4:-.7; j.vx+=dx/d*k; j.vy+=dy/d*k; }
+        j.vx*=.97; j.vy*=.97; j.vy+=.01; j.x+=j.vx; j.y+=j.vy;
+        // sip plankton that drift into the bell
+        for(const p of P){ if(Math.hypot(p.x-j.x,(p.y-j.y)*1.3)<34*j.s){ j.dots.push({ox:rnd(-.7,.7),oy:rnd(.1,.8)}); eaten++; respawn(p); } }
+        if(j.dots.length>=6){ j.dots.length=0; bubbles.push({x:j.x,y:j.y-20,r:5*j.s,ph:rnd(0,7)}); }
+        j.tent.forEach((tn,k)=>tn.forEach((p,i)=>{ if(i===0){ p.x=j.x+(k-2.5)*9*j.s; p.y=j.y+8*j.s; return; }
+          const q=tn[i-1]; p.x+=(q.x-p.x)*.35; p.y+=(q.y-p.y)*.35+3*j.s;
+          const dd=Math.hypot(p.x-q.x,p.y-q.y)||1; p.x=q.x+(p.x-q.x)/dd*7*j.s; p.y=q.y+(p.y-q.y)/dd*7*j.s; })); }
+      for(let i=bubbles.length-1;i>=0;i--){ const b=bubbles[i]; b.y-=1.1; b.x+=Math.sin(t*.05+b.ph)*.5; b.r+=.02; if(b.y<80) bubbles.splice(i,1); }
+    },
+    draw(){
+      for(const p of P){ dot(p.x,p.y,1.8,C.graphite); outline(1); ctx.beginPath(); ctx.moveTo(p.x+2,p.y); ctx.lineTo(p.x+5,p.y-2); ctx.stroke(); }
+      for(const j of J){ const pulse=Math.sin(t*.06+j.ph), w=(46+pulse*6)*j.s, h=(34-pulse*6)*j.s;
+        outline(1.4,C.ink);
+        for(const tn of j.tent){ ctx.beginPath(); tn.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke(); }
+        ctx.beginPath(); ctx.ellipse(j.x,j.y,w,h,0,Math.PI,0); ctx.quadraticCurveTo(j.x,j.y+12*j.s,j.x-w,j.y); ctx.closePath();
+        ctx.fillStyle=C.paper; ctx.fill(); ctx.lineWidth=2; ctx.stroke();
+        ctx.save(); ctx.clip(); outline(1,C.ink); ctx.globalAlpha=.55;
+        for(let x=-w-h;x<w+h;x+=7){ ctx.beginPath(); ctx.moveTo(j.x+x,j.y+14); ctx.lineTo(j.x+x+h,j.y-h); ctx.stroke(); }
+        ctx.globalAlpha=1; for(const d of j.dots) dot(j.x+d.ox*w,j.y-d.oy*h,2.6,C.red);
+        ctx.restore(); }
+      outline(1.4,C.ink); for(const b of bubbles){ ctx.fillStyle=C.paper; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.fill(); ctx.stroke(); dot(b.x-b.r*.3,b.y-b.r*.3,b.r*.18,C.ink); }
+      dot(m.x,m.y,3,C.graphite);
+      if(eaten) note(plural(eaten,'plankton sipped','plankton sipped'));
+    }
+  };
+}
+
+/* ---------- Ducklings: scatter bread crumbs, they break the line to peck ---------- */
+const quacks=[];
+function Ducks(){
+  const trail=[], D=Array.from({length:7},(_,i)=>({x:W/2,y:H/2,a:1,i,peck:0}));
+  const crumbs=[]; let t=0, eaten=0;
+  return {
+    desc:'A line of ducklings follows the cursor’s path. Click to scatter bread crumbs.',
+    click(x,y){ for(let k=0;k<6;k++) crumbs.push({x:x+rnd(-34,34),y:y+rnd(-24,24),taken:null}); },
+    update(){ t++;
+      trail.unshift({x:m.x,y:m.y}); if(trail.length>200) trail.pop();
+      for(const c of crumbs) if(c.taken&&!D.includes(c.taken)) c.taken=null;
+      D.forEach((d,i)=>{
+        let tgt=null, bd=Infinity;
+        for(const c of crumbs){ if(c.taken&&c.taken!==d) continue; const dd=Math.hypot(c.x-d.x,c.y-d.y); if(dd<bd){ bd=dd; tgt=c; } }
+        if(tgt){ tgt.taken=d; const dx=tgt.x-d.x, dy=tgt.y-d.y, dd=Math.hypot(dx,dy);
+          if(dd>8){ d.x+=dx*.12; d.y+=dy*.12; d.peck=0; if(Math.abs(dx)>1) d.a=Math.sign(dx); }
+          else { d.peck++; if(d.peck>16){ crumbs.splice(crumbs.indexOf(tgt),1); d.peck=0; eaten++;
+              if(!crumbs.length) quacks.push({x:d.x,y:d.y,t:0}); } }
+        } else { d.peck=0;
+          const p=trail[Math.min((i+1)*14,trail.length-1)]||{x:m.x,y:m.y};
+          const dx=p.x-d.x, dy=p.y-d.y; d.x+=dx*.25; d.y+=dy*.25; if(Math.abs(dx)>1) d.a=Math.sign(dx); } });
+      for(const q of quacks) q.t++; while(quacks.length&&quacks[0].t>40) quacks.shift();
+    },
+    draw(){
+      ctx.fillStyle=C.tape; ctx.strokeStyle=C.graphite; ctx.lineWidth=1.2;
+      for(const c of crumbs){ ctx.beginPath(); ctx.arc(c.x,c.y,3.4,0,7); ctx.fill(); ctx.stroke(); }
+      for(let i=D.length-1;i>=0;i--){ const d=D[i], s=i?.75:1.15, flip=d.a<0?-1:1, pecking=d.peck>0;
+        ctx.save(); ctx.translate(d.x,d.y+(pecking?0:Math.sin(t*.2+i)*2)); ctx.scale(flip*s,s);
+        if(pecking) ctx.rotate(.35+Math.abs(Math.sin(d.peck*.5))*.25);
+        ctx.strokeStyle=C.graphite; ctx.lineWidth=2; ctx.fillStyle=C.hl;
+        ctx.beginPath(); ctx.ellipse(0,0,15,11,0,0,7); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(11,-10,9,0,7); ctx.fill(); ctx.stroke();
+        const q=quacks.length&&i===0, bo=q?3:0;
+        ctx.fillStyle=C.red; ctx.beginPath(); ctx.moveTo(19,-10-bo*.5); ctx.lineTo(27,-9-bo); ctx.lineTo(19,-8); ctx.closePath(); ctx.fill();
+        if(q){ ctx.beginPath(); ctx.moveTo(19,-8); ctx.lineTo(26,-6+bo); ctx.lineTo(19,-6); ctx.closePath(); ctx.fill(); }
+        dot(13,-12,1.8,C.graphite);
+        outline(1.4); const fl=Math.sin(t*.3+i)*3; ctx.beginPath(); ctx.moveTo(-8,-1); ctx.quadraticCurveTo(-2,6+fl,8,0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-14,-4); ctx.lineTo(-19,-8); ctx.stroke();
+        ctx.restore(); }
+      ctx.font='400 28px "Caveat Brush", cursive'; ctx.fillStyle=C.ink;
+      for(const q of quacks){ ctx.globalAlpha=1-q.t/40; ctx.fillText('quack!',q.x-34,q.y-18-q.t); }
+      ctx.globalAlpha=1;
+      if(eaten) note(plural(eaten,'crumb eaten','crumbs eaten'));
+    }
+  };
+}
+
+/* ---------- Spider: webs trap flies, then it wraps and eats them ---------- */
+function Spider(){
+  const s={x:W/2,y:H/2,vx:0,vy:0,a:0};
+  const legs=Array.from({length:8},(_,i)=>({side:i<4?-1:1,k:i%4,tx:s.x,ty:s.y,cx:s.x,cy:s.y,ox:s.x,oy:s.y,nx:s.x,ny:s.y,step:1}));
+  const webs=[], flies=[]; let t=0, caught=0, nextFly=0;
+  const newFly=()=>flies.push({x:rnd(60,W-60),y:rnd(110,Math.max(160,H-90)),a:rnd(0,7),stuck:0,ph:rnd(0,7)});
+  for(let i=0;i<3;i++) newFly();
+  return {
+    desc:'Eight legs, each placing its own foot. Click to spin a web and trap the flies.',
+    click(x,y){ webs.push({x,y,r:0}); },
+    update(){ t++;
+      // flies buzz about; a web catches the ones that wander into it
+      for(const f of flies){
+        if(f.stuck){ f.stuck++; continue; }
+        f.a+=rnd(-.4,.4); f.x+=Math.cos(f.a)*2.2; f.y+=Math.sin(f.a)*2.2;
+        if(f.x<30||f.x>W-30) f.a=Math.PI-f.a; if(f.y<100||f.y>H-70) f.a=-f.a;
+        for(const w of webs) if(w.r>30 && Math.hypot(f.x-w.x,f.y-w.y)<w.r) f.stuck=1; }
+      if(flies.length<3 && t>nextFly){ newFly(); nextFly=t+120; }
+      // steer to the cursor, but a fly close by is worth a detour
+      let tx=m.x, ty=m.y, bd=110;
+      for(const f of flies){ const dd=Math.hypot(f.x-s.x,f.y-s.y); if(dd<bd){ bd=dd; tx=f.x; ty=f.y; } }
+      const dx=tx-s.x, dy=ty-s.y, d=Math.hypot(dx,dy)||1;
+      if(d>30){ s.vx=lerp(s.vx,dx/d*Math.min(d*.06,7),.15); s.vy=lerp(s.vy,dy/d*Math.min(d*.06,7),.15); } else { s.vx*=.8; s.vy*=.8; }
+      s.x+=s.vx; s.y+=s.vy; if(Math.hypot(s.vx,s.vy)>.5) s.a=Math.atan2(s.vy,s.vx);
+      for(let i=flies.length-1;i>=0;i--){ const f=flies[i]; if(Math.hypot(f.x-s.x,f.y-s.y)<26){ flies.splice(i,1); caught++; nextFly=t+60; } }
+      legs.forEach((l,i)=>{
+        const ang=s.a+l.side*(0.7+l.k*0.5), reach=64;
+        const hx=s.x+Math.cos(ang)*reach, hy=s.y+Math.sin(ang)*reach;
+        if(l.step>=1 && Math.hypot(l.tx-hx,l.ty-hy)>34 && (Math.floor(t/6)+i)%2===0){ l.ox=l.cx; l.oy=l.cy; l.nx=hx+s.vx*6; l.ny=hy+s.vy*6; l.step=0; }
+        if(l.step<1){ l.step=Math.min(1,l.step+.18); l.cx=lerp(l.ox,l.nx,l.step); l.cy=lerp(l.oy,l.ny,l.step)-Math.sin(l.step*Math.PI)*12; l.tx=l.nx; l.ty=l.ny; }
+        else { l.cx=l.tx; l.cy=l.ty; } });
+      for(const w of webs) w.r=Math.min(w.r+4,130);
+    },
+    draw(){
+      outline(1,C.pencil);
+      for(const w of webs){
+        for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; ctx.beginPath(); ctx.moveTo(w.x,w.y); ctx.lineTo(w.x+Math.cos(a)*w.r,w.y+Math.sin(a)*w.r); ctx.stroke(); }
+        for(let r=20;r<=w.r;r+=22){ ctx.beginPath(); for(let i=0;i<=12;i++){ const a=i/12*Math.PI*2, x=w.x+Math.cos(a)*r, y=w.y+Math.sin(a)*r; i?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke(); } }
+      for(const f of flies){ ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.stuck?0:f.a);
+        const flap=f.stuck?.25+Math.abs(Math.sin(t*.9+f.ph))*.4:Math.sin(t*1.1+f.ph)*.6+.9;
+        ctx.fillStyle=C.paper; ctx.strokeStyle=C.graphite; ctx.lineWidth=1.1;
+        for(const sd of[-1,1]){ ctx.beginPath(); ctx.ellipse(-1,sd*5*flap,5,3.5*flap,sd*.4,0,7); ctx.fill(); ctx.stroke(); }
+        ctx.fillStyle=C.graphite; ctx.beginPath(); ctx.ellipse(0,0,5,3,0,0,7); ctx.fill();
+        if(f.stuck){ outline(1.2,C.pencil); for(let k=0;k<3;k++){ ctx.beginPath(); ctx.moveTo(-7,-5+k*5); ctx.lineTo(7,-2+k*4); ctx.stroke(); } }
+        ctx.restore(); }
+      outline(2.4,C.graphite);
+      for(const l of legs){ const aa=s.a+l.side*(1.1+l.k*.3), ax=s.x+Math.cos(aa)*14, ay=s.y+Math.sin(aa)*14;
+        const kx=(ax+l.cx)/2, ky=Math.min(ay,l.cy)-20, mx=(ax+kx)/2, my=(ay+ky)/2-6;
+        ctx.beginPath(); ctx.moveTo(ax,ay); ctx.quadraticCurveTo(mx,my,kx,ky); ctx.lineTo(l.cx,l.cy); ctx.stroke(); }
+      ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.a);
+      ctx.fillStyle=C.graphite; ctx.beginPath(); ctx.ellipse(-12,0,20,15,0,0,7); ctx.fill();
+      dot(-14,0,4,C.red);
+      ctx.beginPath(); ctx.ellipse(10,0,12,10,0,0,7); ctx.fill();
+      for(const y of[-5,-2,2,5]) dot(18,y,y===-2||y===2?2.6:1.7,C.paper);
+      outline(1.6); ctx.beginPath(); ctx.moveTo(22,-3); ctx.lineTo(25,-6); ctx.moveTo(22,3); ctx.lineTo(25,6); ctx.stroke();
+      ctx.fillStyle=C.paper; ctx.beginPath(); ctx.moveTo(-18,-3); ctx.lineTo(-10,0); ctx.lineTo(-18,3); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      if(caught) note(plural(caught,'fly caught','flies caught'));
+    }
+  };
+}
+
+/* ---------- harness ---------- */
+const exhibits=[['Snake',Snake],['Moths',Moths],['Cat',Cat],['Jellyfish',Jelly],['Ducklings',Ducks],['Spider',Spider]];
+let current, idx=0;
+const nav=document.getElementById('nav'), desc=document.getElementById('desc');
+exhibits.forEach(([label],i)=>{ const b=document.createElement('button'); b.textContent=label; b.onclick=()=>pick(i); nav.appendChild(b); });
+function pick(i){ idx=i; current=exhibits[i][1](); desc.textContent=current.desc;
+  [...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i)); history.replaceState(null,'','#'+(i+1)); }
+addEventListener('keydown',e=>{ if(current.key){ current.key(e); if(e.defaultPrevented) return; }
+  const n=+e.key; if(n>=1&&n<=exhibits.length) pick(n-1); });
+addEventListener('resize',()=>{ resize(); pick(idx); });
+pick(Math.max(0,Math.min(exhibits.length-1,(+location.hash.slice(1)||1)-1)));
+
+function drawCursor(){
+  if(!m.moved) return;
+  outline(1.6,C.graphite); const r=m.down?4:7;
+  ctx.beginPath(); ctx.moveTo(m.x-r-5,m.y); ctx.lineTo(m.x+r+5,m.y); ctx.moveTo(m.x,m.y-r-5); ctx.lineTo(m.x,m.y+r+5); ctx.stroke();
+}
+function frame(){
+  ctx.clearRect(0,0,W,H);
+  current.update(); current.draw(); drawCursor();
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

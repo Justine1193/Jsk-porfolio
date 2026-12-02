@@ -1,0 +1,23 @@
+# Dependencies and builds (Vercel installs and builds these itself)
+node_modules/
+dist/
+dist-ssr/
+
+# Local secrets and machine-specific settings
+.env
+.env.*
+*.local
+.vercel/
+.claude/settings.local.json
+
+# Tool caches
+.impeccable/hook.cache.json
+**/.impeccable/hook.cache.json
+.impeccable/config.local.json
+
+# Logs and editor files
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea

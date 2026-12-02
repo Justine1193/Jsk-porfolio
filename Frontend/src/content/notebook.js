@@ -1,0 +1,207 @@
+// ─────────────────────────────────────────────────────────────────────
+// All the words and media on the notebook site live here.
+// To add a project: add one object to PROJECTS. To add photos: drop files
+// into src/assets/photos/ using the slot names below (jpg, png or webp).
+// ─────────────────────────────────────────────────────────────────────
+import portraitCutoutUrl from '../assets/portrait-cutout.webp'
+import cursorZooVideo from '../assets/videos/cursor-zoo.mp4'
+import cursorZooPoster from '../assets/videos/cursor-zoo-poster.jpg'
+import offHoursVideo from '../assets/videos/off-hours.mp4'
+import offHoursPoster from '../assets/videos/off-hours-poster.jpg'
+
+export const CONTACT_EMAIL = 'rodriguezjustined@gmail.com'
+
+// Shown on the contact page and in the footer
+export const SOCIALS = [
+  { label: 'GitHub', handle: 'Justine1193', href: 'https://github.com/Justine1193' },
+  { label: 'LinkedIn', handle: 'rodriguezjustined', href: 'https://www.linkedin.com/in/rodriguezjustined/' },
+]
+
+export const OWNER = {
+  name: 'Justine Rodriguez',
+  first: 'Justine',
+  role: 'AI Engineer · Creative Developer',
+  place: 'Philippines',
+  year: '2026',
+  notebook: 'No. 01',
+}
+
+// ── Photos ───────────────────────────────────────────────────────────
+// Any file in src/assets/photos/ whose name matches a slot is used
+// automatically, e.g. photos/candid-1.jpg.
+const found = import.meta.glob('../assets/photos/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG}', {
+  eager: true,
+  import: 'default',
+})
+const byName = Object.fromEntries(
+  Object.entries(found).map(([path, url]) => [path.split('/').pop().replace(/\.[^.]+$/, ''), url])
+)
+
+export const PHOTO_SLOTS = {
+  'portrait-main': {
+    caption: 'me, mid-debug',
+    placeholder: 'your main portrait goes here',
+    // Until you add photos/portrait-main.*, the current cut-out portrait is used
+    fallback: portraitCutoutUrl,
+  },
+  'candid-1': { caption: 'off the clock', placeholder: 'a candid photo goes here' },
+  workspace: { caption: 'where it gets built', placeholder: 'your workspace photo goes here' },
+  'candid-2': { caption: 'field trip', placeholder: 'another candid photo goes here' },
+}
+
+export function photo(slot) {
+  const meta = PHOTO_SLOTS[slot] || {}
+  return { src: byName[slot] || meta.fallback || null, ...meta }
+}
+
+// ── Hello spread ─────────────────────────────────────────────────────
+export const HELLO = {
+  greeting: 'hi, I’m Justine',
+  intro:
+    'I’m an AI engineer and creative developer. I build products that use AI, and I build with AI too: tools like Claude are my pair programmer. I bring the idea, the taste and the final call; AI helps me write the code faster. I’d rather say that out loud than pretend otherwise.',
+  doing: [
+    'AI-powered features & LLM apps',
+    'Interactive, motion-rich websites',
+    'Fast prototypes, built with an AI pair programmer',
+  ],
+  tools: ['Claude & AI coding tools', 'LLM APIs', 'React', 'GSAP + ScrollTrigger'],
+  stamp: ['open for work', OWNER.year],
+  // Two "clippings" taped onto the Hello page: a quote card (tap for the next
+  // quote) and a terminal printout of the real checks that ran on this site.
+  // Keep quotes short and correctly attributed.
+  quotes: {
+    label: 'words to build by',
+    caption: 'tap for another',
+    items: [
+      { text: 'The best way to predict the future is to invent it.', by: 'Alan Kay' },
+      { text: 'Simplicity is prerequisite for reliability.', by: 'Edsger W. Dijkstra' },
+      { text: 'Make it work, make it right, make it fast.', by: 'Kent Beck' },
+      { text: 'Talk is cheap. Show me the code.', by: 'Linus Torvalds' },
+    ],
+  },
+  terminal: {
+    lines: [
+      ['$', 'npx eslint src'],
+      ['✓', 'no problems'],
+      ['$', 'npx vite build'],
+      ['✓', 'built in 0.3s'],
+    ],
+    caption: 'receipts',
+  },
+}
+
+// ── Work ─────────────────────────────────────────────────────────────
+// Real projects come first (sample: false). Anything with sample: true is a
+// placeholder, not client work, and the site labels it as a sample.
+export const WORK_NOTE =
+  'These are sample projects, placeholders while I build my own. I didn’t make them for real clients, so I’m not going to pretend I did.'
+
+
+// doodle: which hand-drawn wireframe sits beside the project ('zoo' | 'hoodie' | 'lookbook' | 'shelf' | 'portrait')
+// Optional on real projects: inside (what's in it), built (how it's built), links { code, live }.
+export const PROJECTS = [
+  {
+    id: 'cursor-zoo',
+    title: 'Cursor Zoo',
+    sample: false,
+    status: 'personal project',
+    type: 'Interactive web toy',
+    video: cursorZooVideo,
+    poster: cursorZooPoster,
+    summary: 'Six animals drawn in pencil and ink on notebook paper, and every one of them follows your cursor.',
+    body: 'Each animal reacts to the cursor in its own way and has one small thing to do when you click. Switch between them with the bottom nav or the keys 1 to 6.',
+    inside: [
+      'Snake: slithers after the cursor in an S-curve, eats berries; click to strike',
+      'Moths: circle the cursor like a lamp; click to light a candle',
+      'Cat: treats the cursor as a laser dot; click to toss the yarn',
+      'Jellyfish: pulses toward the cursor; click to send a shockwave',
+      'Ducklings: follow the cursor’s path in a line; click to scatter crumbs',
+      'Spider: places each of its eight legs; click to spin a web for the flies',
+    ],
+    built: [
+      'three.js draws a flat, orthographic scene. Every material is flat, so it reads as cut paper and pencil, not glossy 3D.',
+      'GSAP runs the motion: page-turn transitions between animals, the margin notes and the custom cursor.',
+      'Vite for the dev server and build.',
+      'Respects reduced-motion settings, and shows a message if WebGL isn’t available.',
+      'Started as a Canvas 2D version, then rebuilt on three.js.',
+    ],
+    stack: ['three.js', 'WebGL', 'GSAP', 'Vite'],
+    notes: ['each animal follows the cursor', 'click → its own trick'],
+    doodle: 'zoo',
+    links: {
+      code: 'https://github.com/Justine1193/Cursor-Zoo',
+      live: 'https://cursor-zoo.vercel.app/#1',
+    },
+  },
+  {
+    id: 'off-hours',
+    title: 'Off Hours',
+    sample: false,
+    status: 'personal project',
+    type: 'E-commerce demo store',
+    video: offHoursVideo,
+    poster: offHoursPoster,
+    summary:
+      'A streetwear “drop” store for hoodies, crewnecks, cargos and caps, styled like a photocopied zine, with a runway where each look walks toward you as you scroll.',
+    body: 'Off Hours is a made-up brand and a showcase store. Browse the drop, tap a garment on the runway to shop it, pick a colour and size, and fill your bag. Checkout is a demo: there’s no payment step and nothing ships.',
+    inside: [
+      'Runway: four looks walk toward you as you scroll; tap the cap, top or bottom to open a quick view',
+      'Tracklist: the drop is split like a record: A1 Hoodies, A2 Crewnecks, B1 Cargos, B2 Caps',
+      'Catalogue: 16 products with colourways, size guides and prices in Philippine pesos',
+      'Product pages: front and back gallery, colour and size pickers, a sticky add-to-bag bar',
+      'Bag: a drawer that remembers your picks, then a demo checkout',
+      'Zine look: photocopy grain, halftone, stickers, tape and price tags',
+    ],
+    built: [
+      'React + Vite, with React Router for the shop pages.',
+      'GSAP + ScrollTrigger and Lenis (driven by GSAP’s ticker) for the scroll story.',
+      'The runway is an image sequence drawn on a canvas and scrubbed by scroll, so it plays smoothly forwards and backwards.',
+      'Zustand holds the bag, saved in the browser so it survives a refresh.',
+      'AI imagery, labelled on the site: 64 product photos (Google Flow, Nano Banana Pro) and the runway walks (Nano Banana Pro start frames animated with Veo).',
+      'Reduced-motion mode swaps the runway for four still looks; the bag, quick view and size guide are accessible native dialogs.',
+    ],
+    stack: ['React', 'GSAP', 'Lenis', 'Canvas', 'Zustand', 'AI imagery'],
+    notes: ['each look walks toward you', 'tap a garment → shop it'],
+    doodle: 'hoodie',
+    links: {
+      code: 'https://github.com/Justine1193/Off-Hours-streetwear-clothing',
+      live: 'https://offhoursclothing.vercel.app/',
+    },
+  },
+]
+
+// "Samples" until at least one real project is in the list
+export const WORK_LABEL = PROJECTS.every((p) => p.sample) ? 'Samples' : 'Work'
+
+// ── Page numbers & contents (derived from the list above) ─────────
+// Page numbers: cover/contents = 1, hello = 2–3, each project = 2 pages, then process, contact
+export const PAGE = {
+  hello: 2,
+  project: (i) => 4 + i * 2,
+  process: 4 + PROJECTS.length * 2,
+  contact: 6 + PROJECTS.length * 2,
+}
+
+export const TOC = [
+  { id: 'hello', label: 'Hello', page: PAGE.hello },
+  { id: PROJECTS[0]?.id || 'process', label: WORK_LABEL, page: PAGE.project(0) },
+  { id: 'process', label: 'Process', page: PAGE.process },
+  { id: 'contact', label: 'Contact', page: PAGE.contact },
+]
+
+// ── Process ──────────────────────────────────────────────────────────
+export const PROCESS = [
+  { title: 'Idea', text: 'Mine. The concept, the look and what it should feel like.', doodle: 'pencil' },
+  { title: 'Build with AI', text: 'I prompt, steer and review; AI writes a lot of the code with me.', doodle: 'gears' },
+  { title: 'Test & own it', text: 'I check it in a real browser, fix what’s off, and take responsibility for the result.', doodle: 'rocket' },
+]
+
+// Shown on the process page: how this very site was made
+export const HONEST_NOTE =
+  'This portfolio was built with Claude as my coding partner. The concept, the choices and the photos are mine; much of the code was written together with AI.'
+
+// ── Contact ──────────────────────────────────────────────────────────
+export const CONTACT = {
+  heading: 'let’s make something',
+  note: 'Got a project, an idea, or a half-finished sketch? Write to me.',
+}
