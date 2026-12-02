@@ -4,20 +4,60 @@
     {
       "name": "portfolio",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "Frontend", "run", "dev", "--", "--port", "5173", "--strictPort"],
+      "runtimeArgs": [
+        "--prefix",
+        "Frontend",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
       "port": 5173
     },
     {
       "name": "cursor-zoo",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "../Cursor-Zoo", "run", "dev", "--", "--port", "5190"],
+      "runtimeArgs": [
+        "--prefix",
+        "../Cursor-Zoo",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5190"
+      ],
       "port": 5190
     },
     {
       "name": "off-hours",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "../off-hours", "run", "dev", "--", "--port", "5180"],
+      "runtimeArgs": [
+        "--prefix",
+        "../off-hours",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5180"
+      ],
       "port": 5180
+    },
+    {
+      "name": "inventory",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../Inventory System/frontend",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5170",
+        "--strictPort"
+      ],
+      "port": 5170
     }
   ]
 }

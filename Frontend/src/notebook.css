@@ -947,7 +947,7 @@ html.nb-rm .nb-sheet {
   display: grid;
   grid-template-columns: 80px 1fr;
   align-items: baseline;
-  height: 32px;
+  min-height: 32px;
 }
 
 .nb-card dt {

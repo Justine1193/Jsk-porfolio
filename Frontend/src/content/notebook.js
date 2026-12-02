@@ -8,6 +8,8 @@ import cursorZooVideo from '../assets/videos/cursor-zoo.mp4'
 import cursorZooPoster from '../assets/videos/cursor-zoo-poster.jpg'
 import offHoursVideo from '../assets/videos/off-hours.mp4'
 import offHoursPoster from '../assets/videos/off-hours-poster.jpg'
+import lmsFindsVideo from '../assets/videos/lms-finds.mp4'
+import lmsFindsPoster from '../assets/videos/lms-finds-poster.jpg'
 
 export const CONTACT_EMAIL = 'rodriguezjustined@gmail.com'
 
@@ -167,6 +169,37 @@ export const PROJECTS = [
       code: 'https://github.com/Justine1193/Off-Hours-streetwear-clothing',
       live: 'https://offhoursclothing.vercel.app/',
     },
+  },
+  {
+    id: 'lms-finds',
+    title: 'LM’s Finds',
+    sample: false,
+    status: 'store project',
+    type: 'Perfume store & inventory system',
+    video: lmsFindsVideo,
+    poster: lmsFindsPoster,
+    summary:
+      'An inventory and point-of-sale system for LM’s Finds, a perfume store, with a public catalogue page in front of it.',
+    body: 'Customers browse the fragrances on the public page. Behind the sign-in, the team manages stock, rings up sales and tracks shipments.',
+    inside: [
+      'Catalogue: a public showcase of the fragrances, with quick views and ways to inquire',
+      'Inventory: products, stock adjustments, low-stock flags and an audit history',
+      'Barcode scanning: use the camera to look up a product',
+      'Point of sale: a cart with held orders',
+      'Shipments: courier and tracking records',
+      'Reports and roles: analytics, with admin, manager and staff access',
+      'Applications: an affiliate and reseller form that sends email receipts',
+    ],
+    built: [
+      'React + Vite, styled with Tailwind CSS.',
+      'Firebase: Cloud Firestore for the data, with a local cache in the browser.',
+      'Google Apps Script for the Google Sheets side, including backups.',
+      'GSAP and Lenis for motion on the public page.',
+      'A serverless function with Resend for the application emails.',
+    ],
+    stack: ['React', 'Firebase', 'Tailwind CSS', 'Apps Script', 'GSAP'],
+    notes: ['scan a barcode → find the bottle', 'sell it, stock updates'],
+    doodle: 'shelf',
   },
 ]
 
