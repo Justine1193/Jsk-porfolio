@@ -1008,6 +1008,21 @@ html.nb-rm .nb-sheet {
   color: var(--nb-graphite);
 }
 
+/* Education and experience on the Hello page */
+.nb-check + .nb-hand {
+  margin-top: 28px;
+}
+
+.nb-background .nb-mono {
+  font-size: 0.85em;
+  color: var(--nb-pencil);
+}
+
+.nb-bg-note {
+  display: block;
+  color: var(--nb-pencil);
+}
+
 /* ---------- Honesty labels ---------- */
 .nb-sample-note {
   max-width: 30em;

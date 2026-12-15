@@ -11,8 +11,17 @@ import offHoursPoster from '../assets/videos/off-hours-poster.jpg'
 import lmsFindsVideo from '../assets/videos/lms-finds.mp4'
 import lmsFindsPoster from '../assets/videos/lms-finds-poster.jpg'
 import internQuestImage from '../assets/images/internquest-signin.jpg'
+// The résumé lives in /resume at the repo root; the site always ships that same file
+import resumePdf from '../../../resume/Justine-Rodriguez-Resume.pdf?url'
 
 export const CONTACT_EMAIL = 'rodriguezjustined@gmail.com'
+
+// Linked from the Hello page and the contact page
+export const RESUME = {
+  href: resumePdf,
+  file: 'Justine-Rodriguez-Resume.pdf',
+  label: 'my résumé (PDF)',
+}
 
 // Shown on the contact page and in the footer
 export const SOCIALS = [
@@ -61,14 +70,24 @@ export function photo(slot) {
 export const HELLO = {
   greeting: 'hi, I’m Justine',
   intro:
-    'I’m a full stack developer. I build web and mobile apps with React and Firebase, and interactive front ends with GSAP and three.js. I build with AI too: tools like Claude are my pair programmer. I bring the idea, the taste and the final call; AI helps me write the code faster. I’d rather say that out loud than pretend otherwise.',
+    'I’m a full stack developer. I build web and mobile apps with React and Firebase, and interactive front ends with GSAP and three.js. I care as much about the parts you don’t see: how the data is structured, who can see and change what, and checking it all in a real browser before I call it done.',
   doing: [
     'Full stack web & mobile apps (React, Firebase)',
     'Interactive, motion-rich websites',
-    'Fast prototypes, built with an AI pair programmer',
+    'Data, sign-in and role-based access with Firebase',
   ],
   tools: ['React', 'Firebase', 'GSAP + ScrollTrigger', 'Claude & AI coding tools'],
   stamp: ['open for work', OWNER.year],
+  // Education and experience, newest first (same as the résumé)
+  background: [
+    {
+      what: 'Technical Support Intern',
+      where: 'DENR',
+      when: 'Dec 2025 – Feb 2026',
+      note: 'Diagnosed and maintained around 40 computers, installed software and fixed network problems.',
+    },
+    { what: 'BS Information Technology', where: 'New Era University', when: '2021 – 2026' },
+  ],
   // A "clipping" taped onto the Hello page: a quote card (tap for the next
   // quote). Keep quotes short and correctly attributed.
   quotes: {
@@ -248,14 +267,14 @@ export const TOC = [
 
 // ── Process ──────────────────────────────────────────────────────────
 export const PROCESS = [
-  { title: 'Idea', text: 'Mine. The concept, the look and what it should feel like.', doodle: 'pencil' },
-  { title: 'Build with AI', text: 'I prompt, steer and review; AI writes a lot of the code with me.', doodle: 'gears' },
+  { title: 'Plan', text: 'What it should do, who it’s for, and how the data fits together.', doodle: 'pencil' },
+  { title: 'Build', text: 'I design the data, the sign-in and who can do what, then build it feature by feature.', doodle: 'gears' },
   { title: 'Test & own it', text: 'I check it in a real browser, fix what’s off, and take responsibility for the result.', doodle: 'rocket' },
 ]
 
-// Shown on the process page: how this very site was made
+// Shown on the process page. The one place the site talks about building with AI.
 export const HONEST_NOTE =
-  'This portfolio was built with Claude as my coding partner. The concept, the choices and the photos are mine; much of the code was written together with AI.'
+  'I build with AI. Claude is my pair programmer and writes a lot of the code with me, this site included. The ideas, the data design, the reviewing and the testing are mine, and so is the responsibility for what ships.'
 
 // ── Contact ──────────────────────────────────────────────────────────
 export const CONTACT = {

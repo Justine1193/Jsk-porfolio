@@ -5,6 +5,7 @@ import {
   PROCESS,
   CONTACT,
   CONTACT_EMAIL,
+  RESUME,
   SOCIALS,
   PAGE,
   TOC,
@@ -100,6 +101,11 @@ export function HelloSpread() {
               </Handwrite>
               <Scribble kind="underline" className="nb-greet-ul" />
               <p className="nb-body">{HELLO.intro}</p>
+              <p className="nb-links">
+                <a href={RESUME.href} download={RESUME.file} data-magnet="">
+                  {RESUME.label} ↓
+                </a>
+              </p>
             </div>
           </div>
         </div>
@@ -118,6 +124,17 @@ export function HelloSpread() {
             tools in the bag
           </Handwrite>
           <Checklist items={HELLO.tools} />
+          <Handwrite as="h3" className="nb-hand-l">
+            background
+          </Handwrite>
+          <ul className="nb-notes nb-background">
+            {HELLO.background.map((b) => (
+              <li key={b.what}>
+                <strong>{b.what}</strong> — {b.where} · <span className="nb-mono">{b.when}</span>
+                {b.note && <span className="nb-bg-note">{b.note}</span>}
+              </li>
+            ))}
+          </ul>
           <div className="nb-photo-row">
             <QuoteCard {...HELLO.quotes} tilt={-2.5} />
             <Stamp lines={[OWNER.place, ...HELLO.stamp]} />
@@ -316,6 +333,12 @@ export function ContactPage() {
                     </a>
                   </li>
                 ))}
+                <li>
+                  <span className="nb-mono">Résumé</span>
+                  <a href={RESUME.href} download={RESUME.file} data-magnet="">
+                    download PDF ↓
+                  </a>
+                </li>
               </ul>
             </div>
 
