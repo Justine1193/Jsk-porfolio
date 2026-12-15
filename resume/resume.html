@@ -4,38 +4,39 @@
 <meta charset="utf-8">
 <title>Justine Rodriguez - Full Stack Developer</title>
 <style>
-  @page { size: A4; margin: 13mm 15mm; }
-  body { font: 10pt/1.38 Calibri, "Segoe UI", Arial, sans-serif; color: #1c1c1c; max-width: 180mm; margin: 0 auto; }
+  @page { size: A4; margin: 10mm 15mm; }
+  body { font: 10pt/1.38 Calibri, "Segoe UI", Arial, sans-serif; color: #000; max-width: 180mm; margin: 0 auto; }
   h1 { font-size: 22pt; margin: 0; }
-  .role { font-size: 12pt; color: #1f4e79; font-weight: 700; margin: 0 0 3px; }
-  h2 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: .08em; color: #1f4e79; border-bottom: 1px solid #1f4e79; margin: 11px 0 5px; padding-bottom: 1px; }
+  .role { font-size: 12pt; color: #000; font-weight: 700; margin: 0 0 3px; }
+  h2 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: .08em; color: #000; border-bottom: 1px solid #000; margin: 9px 0 4px; padding-bottom: 1px; }
   h3 { font-size: 10.5pt; margin: 7px 0 0; break-after: avoid; }
-  h3 span { font-weight: 400; color: #555; }
+  h3 span { font-weight: 400; color: #000; }
   p { margin: 2px 0; }
   ul { margin: 2px 0 0; padding-left: 16px; }
   li { margin: 0 0 1px; }
   a { color: inherit; text-decoration: none; }
-  .fill, h3 span.fill { background: #ffe97a; color: #1c1c1c; }
+  .contact a { color: #0563c1; text-decoration: underline; }
+  h1, .role, .contact { text-align: center; }
 </style>
 </head>
 <body>
 <h1>Justine Rodriguez</h1>
 <p class="role">Full Stack Developer</p>
-<p>Philippines · <a href="mailto:rodriguezjustined@gmail.com">rodriguezjustined@gmail.com</a> · <a href="https://github.com/Justine1193">github.com/Justine1193</a> · <a href="https://www.linkedin.com/in/rodriguezjustined/">linkedin.com/in/rodriguezjustined</a></p>
+<p class="contact">Quezon City, Philippines · <a href="mailto:rodriguezjustined@gmail.com">rodriguezjustined@gmail.com</a> · <a href="https://github.com/Justine1193">github.com/Justine1193</a> · <a href="https://www.linkedin.com/in/rodriguezjustined/">linkedin.com/in/rodriguezjustined</a></p>
 
 <h2>Summary</h2>
-<p>Full stack developer who builds web and mobile applications with React, React Native, Node.js and Express, backed by Firebase and Prisma. Experience with REST APIs, token-based authentication, role-based access and real-time updates, plus interactive front ends with GSAP and three.js. Uses AI coding tools such as Claude as a pair programmer, and reviews and tests the result.</p>
+<p>Full stack developer who builds web and mobile applications with React, React Native, Node.js and Express, backed by Firebase, Supabase and PostgreSQL. Experience with REST APIs, token-based authentication, role-based access and real-time updates, plus interactive front ends with GSAP and three.js. Uses AI coding tools such as Antigravity and Claude as pair programmers, and reviews and tests the result.</p>
 
 <h2>Technical Skills</h2>
 <p><b>Languages:</b> JavaScript, TypeScript, HTML, CSS</p>
 <p><b>Front end:</b> React, React Native (Expo), React Router, Vite, Tailwind CSS, Bootstrap, Zustand, GSAP, three.js</p>
-<p><b>Back end:</b> Node.js, Express, REST APIs, Socket.IO, JWT, bcrypt, Firebase Cloud Functions</p>
-<p><b>Data and services:</b> Firebase (Auth, Firestore, Storage, security rules), Prisma, PostgreSQL, Cloudinary</p>
+<p><b>Back end:</b> Node.js, Express, REST APIs, Socket.IO, JWT, bcrypt, Firebase Cloud Functions, Google Apps Script</p>
+<p><b>Data and services:</b> Firebase (Auth, Firestore, Storage, security rules), Supabase, PostgreSQL, Prisma, Cloudinary</p>
 <p><b>Tools:</b> Git, GitHub, ESLint, Vercel, Netlify, AI coding tools</p>
 
 <h2>Experience</h2>
 
-<h3>Technical Support Intern <span>· Department of Environment and Natural Resources (DENR) · <span class="fill">[Month Year – Month Year]</span></span></h3>
+<h3>Technical Support Intern <span>· Department of Environment and Natural Resources (DENR) · Dec 2025 – Feb 2026</span></h3>
 <ul>
   <li>Diagnosed around 40 computers while providing technical support and maintenance.</li>
   <li>Installed Microsoft Office, Google Chrome, Trend Micro antivirus and Epson printer drivers.</li>
@@ -44,18 +45,17 @@
 
 <h2>Projects</h2>
 
-<h3>InternQuest <span>· Internship platform, mobile and web · React Native, Expo, TypeScript, React, Firebase</span></h3>
+<h3>InternQuest <span>· Capstone project: internship platform, mobile and web · React Native, Expo, TypeScript, React, Firebase</span></h3>
 <ul>
   <li>Mobile app for New Era University internships, with an OJT tracker, requirements checklist, weekly reports and signature upload.</li>
-  <li>Cloud Functions with ID-token verification and Expo push notifications; Firebase security rules deployed through GitHub Actions.</li>
   <li>Companion web system for administering internships, students and resources (<a href="https://internship-quest.netlify.app">internship-quest.netlify.app</a>).</li>
 </ul>
 
-<h3>Helpdesk Pro <span>· IT service desk · React, Node.js, Express, Socket.IO, Prisma</span></h3>
+<h3>Inventory System <span>· Perfume inventory and point of sale · React, Firebase, Google Apps Script, Cloudinary</span></h3>
 <ul>
-  <li>Built an Express REST API for tickets, users, IT assets, maintenance and reports.</li>
-  <li>Added JWT authentication, bcrypt password hashing and role-based access for users, technicians and admins.</li>
-  <li>Broadcasts live updates with Socket.IO; designed a Prisma data model covering tickets, assets and audit logs.</li>
+  <li>Inventory dashboard with barcode scanning, stock adjustments, point-of-sale entry, shipment tracking and reports.</li>
+  <li>User management with role-based Firestore security rules, and an audit history of stock movements.</li>
+  <li>Google Apps Script backend that records products, sales and transactions in Google Sheets.</li>
 </ul>
 
 <h3>Off Hours <span>· E-commerce demo store · React, GSAP, Lenis, Canvas, Zustand · <a href="https://offhoursclothing.vercel.app/">offhoursclothing.vercel.app</a></span></h3>
@@ -70,16 +70,18 @@
 </ul>
 
 <h2>Education</h2>
-<p><span class="fill">[Degree] · [School] · [Year graduated or expected]</span></p>
+<p><b>BS Information Technology</b> · New Era University, Quezon City, Philippines · 2021 – 2026</p>
+<p><b>Senior High School, ICT</b> · New Era University, Quezon City, Philippines · 2019 – 2021</p>
 
 <h2>Certificates and Training</h2>
 <ul>
-  <li>Technical Support Fundamentals (Coursera)</li>
+  <li>Internship Completion (DENR) · Technical Support Fundamentals (Coursera)</li>
   <li>Big Data 101 · Big Data Applications · Analytics 101 for Businesses</li>
   <li>SENPAI 3.0: Senior Programming Assistance Integration</li>
 </ul>
 
 <h2>Additional Skills</h2>
-<p>Computer troubleshooting, networking fundamentals, graphic design</p>
+<p><b>AI tools:</b> Proficient in using AI coding tools such as Antigravity and Claude for building, debugging and research</p>
+<p><b>Other:</b> Computer troubleshooting, networking fundamentals, graphic design</p>
 </body>
 </html>
