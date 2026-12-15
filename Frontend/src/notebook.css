@@ -634,7 +634,8 @@ html.nb-rm .nb-sheet {
     0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
-.nb-print video {
+.nb-print video,
+.nb-print img {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -831,37 +832,6 @@ html.nb-rm .nb-sheet {
   .nb-quote-btn blockquote {
     animation: none;
   }
-}
-
-.nb-clip-term {
-  background: var(--nb-cover);
-  color: #E8E2D4;
-}
-
-.nb-clip-term pre {
-  margin: 0;
-  font-family: var(--nb-mono-font);
-  font-size: 12px;
-  line-height: 1.75;
-  white-space: pre-wrap;
-}
-
-.nb-clip-term pre span {
-  display: block;
-}
-
-.nb-clip-term pre b {
-  font-weight: 600;
-  color: var(--nb-pencil);
-}
-
-.nb-clip-term pre .ok,
-.nb-clip-term pre .ok b {
-  color: var(--nb-hl);
-}
-
-.nb-clip-term figcaption {
-  color: rgba(244, 240, 230, 0.8);
 }
 
 @media (max-width: 900px) {

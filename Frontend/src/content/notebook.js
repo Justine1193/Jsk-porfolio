@@ -10,6 +10,7 @@ import offHoursVideo from '../assets/videos/off-hours.mp4'
 import offHoursPoster from '../assets/videos/off-hours-poster.jpg'
 import lmsFindsVideo from '../assets/videos/lms-finds.mp4'
 import lmsFindsPoster from '../assets/videos/lms-finds-poster.jpg'
+import internQuestImage from '../assets/images/internquest-signin.jpg'
 
 export const CONTACT_EMAIL = 'rodriguezjustined@gmail.com'
 
@@ -22,7 +23,7 @@ export const SOCIALS = [
 export const OWNER = {
   name: 'Justine Rodriguez',
   first: 'Justine',
-  role: 'AI Engineer · Creative Developer',
+  role: 'Full Stack Developer',
   place: 'Philippines',
   year: '2026',
   notebook: 'No. 01',
@@ -60,17 +61,16 @@ export function photo(slot) {
 export const HELLO = {
   greeting: 'hi, I’m Justine',
   intro:
-    'I’m an AI engineer and creative developer. I build products that use AI, and I build with AI too: tools like Claude are my pair programmer. I bring the idea, the taste and the final call; AI helps me write the code faster. I’d rather say that out loud than pretend otherwise.',
+    'I’m a full stack developer. I build web and mobile apps with React and Firebase, and interactive front ends with GSAP and three.js. I build with AI too: tools like Claude are my pair programmer. I bring the idea, the taste and the final call; AI helps me write the code faster. I’d rather say that out loud than pretend otherwise.',
   doing: [
-    'AI-powered features & LLM apps',
+    'Full stack web & mobile apps (React, Firebase)',
     'Interactive, motion-rich websites',
     'Fast prototypes, built with an AI pair programmer',
   ],
-  tools: ['Claude & AI coding tools', 'LLM APIs', 'React', 'GSAP + ScrollTrigger'],
+  tools: ['React', 'Firebase', 'GSAP + ScrollTrigger', 'Claude & AI coding tools'],
   stamp: ['open for work', OWNER.year],
-  // Two "clippings" taped onto the Hello page: a quote card (tap for the next
-  // quote) and a terminal printout of the real checks that ran on this site.
-  // Keep quotes short and correctly attributed.
+  // A "clipping" taped onto the Hello page: a quote card (tap for the next
+  // quote). Keep quotes short and correctly attributed.
   quotes: {
     label: 'words to build by',
     caption: 'tap for another',
@@ -80,15 +80,6 @@ export const HELLO = {
       { text: 'Make it work, make it right, make it fast.', by: 'Kent Beck' },
       { text: 'Talk is cheap. Show me the code.', by: 'Linus Torvalds' },
     ],
-  },
-  terminal: {
-    lines: [
-      ['$', 'npx eslint src'],
-      ['✓', 'no problems'],
-      ['$', 'npx vite build'],
-      ['✓', 'built in 0.3s'],
-    ],
-    caption: 'receipts',
   },
 }
 
@@ -100,7 +91,8 @@ export const WORK_NOTE =
 
 
 // doodle: which hand-drawn wireframe sits beside the project ('zoo' | 'hoodie' | 'lookbook' | 'shelf' | 'portrait')
-// Optional on real projects: inside (what's in it), built (how it's built), links { code, live }.
+// Optional on real projects: inside (what's in it), built (how it's built), links { code, live, liveLabel }.
+// No video yet? Leave video out and set image instead; it shows as a still print.
 export const PROJECTS = [
   {
     id: 'cursor-zoo',
@@ -200,6 +192,38 @@ export const PROJECTS = [
     stack: ['React', 'Firebase', 'Tailwind CSS', 'Apps Script', 'GSAP'],
     notes: ['scan a barcode → find the bottle', 'sell it, stock updates'],
     doodle: 'shelf',
+  },
+  {
+    id: 'internquest',
+    title: 'InternQuest',
+    sample: false,
+    status: 'capstone project',
+    type: 'Internship (OJT) platform · mobile & web',
+    image: internQuestImage,
+    imageAlt: 'The InternQuest management system sign-in page',
+    summary:
+      'A mobile app and a web system for internships (OJT) at New Era University: students follow their OJT on their phones, and the program is run from the web.',
+    body: 'My capstone project for BS Information Technology. Students use the mobile app to track their on-the-job training, work through their requirements and send weekly reports. The companion web system is where internships, students and resources are managed. The web system is live, behind a sign-in.',
+    inside: [
+      'OJT tracker: students follow their internship from the mobile app',
+      'Requirements checklist: what each student still has to hand in',
+      'Weekly reports: written and sent from the app',
+      'Signature upload: students add their signature in the app',
+      'Web system: manage internships, students and resources',
+    ],
+    built: [
+      'Mobile app: React Native with Expo, written in TypeScript.',
+      'Web system: React.',
+      'Firebase behind both the app and the web system.',
+      'Web system deployed on Netlify.',
+    ],
+    stack: ['React Native', 'Expo', 'TypeScript', 'React', 'Firebase'],
+    notes: ['the app: track your OJT', 'the web: run the program'],
+    doodle: 'portrait',
+    links: {
+      live: 'https://internship-quest.netlify.app/',
+      liveLabel: 'web system (sign-in) ↗',
+    },
   },
 ]
 

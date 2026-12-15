@@ -34,12 +34,17 @@ export function Polaroid({ slot, tilt = 0, size = 'm', tape = [-8, 7], className
 }
 
 // Project video, taped onto the page like a print
-export function Print({ src, poster, tilt = 0, eager = false }) {
+// A taped print: a looping video, or a still image when there's no video
+export function Print({ src, poster, image, alt = '', tilt = 0, eager = false }) {
   return (
     <figure className="nb-print" style={{ '--tilt': `${tilt}deg` }} data-polaroid="">
       <Tape angle={-10} className="tl" />
       <Tape angle={12} className="br" />
-      <video src={src} poster={poster} crossOrigin="anonymous" muted loop playsInline preload={eager ? 'auto' : 'metadata'} />
+      {src ? (
+        <video src={src} poster={poster} crossOrigin="anonymous" muted loop playsInline preload={eager ? 'auto' : 'metadata'} />
+      ) : (
+        <img src={image} alt={alt} draggable="false" loading={eager ? 'eager' : 'lazy'} />
+      )}
     </figure>
   )
 }
@@ -189,8 +194,8 @@ export function Checklist({ items }) {
   )
 }
 
-// Notebook clippings: a taped quote card and a terminal printout.
-// They reuse data-polaroid / data-tape, so they drop in and stick like the photos.
+// Notebook clipping: a taped quote card.
+// It reuses data-polaroid / data-tape, so it drops in and sticks like the photos.
 export function QuoteCard({ label, caption, items, tilt = 0 }) {
   const [i, setI] = useState(0)
   const q = items[i]
@@ -213,22 +218,6 @@ export function QuoteCard({ label, caption, items, tilt = 0 }) {
       <figcaption>
         {caption} <span className="nb-quote-count">{i + 1}/{items.length}</span>
       </figcaption>
-    </figure>
-  )
-}
-
-export function TerminalPrint({ lines, caption, tilt = 0 }) {
-  return (
-    <figure className="nb-clip nb-clip-term" style={{ '--tilt': `${tilt}deg` }} data-polaroid="">
-      <Tape angle={8} className="tr" />
-      <pre>
-        {lines.map(([mark, cmd]) => (
-          <span key={cmd} className={mark === '✓' ? 'ok' : 'cmd'}>
-            <b>{mark}</b> {cmd}
-          </span>
-        ))}
-      </pre>
-      <figcaption>{caption}</figcaption>
     </figure>
   )
 }

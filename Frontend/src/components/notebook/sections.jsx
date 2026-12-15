@@ -22,7 +22,6 @@ import {
   Stamp,
   PageHead,
   QuoteCard,
-  TerminalPrint,
 } from './parts'
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -121,7 +120,6 @@ export function HelloSpread() {
           <Checklist items={HELLO.tools} />
           <div className="nb-photo-row">
             <QuoteCard {...HELLO.quotes} tilt={-2.5} />
-            <TerminalPrint {...HELLO.terminal} tilt={2} />
             <Stamp lines={[OWNER.place, ...HELLO.stamp]} />
           </div>
         </div>
@@ -148,7 +146,14 @@ export function ProjectSpread({ p, i }) {
             </Handwrite>
           )}
           <div className="nb-print-wrap">
-            <Print src={p.video} poster={p.poster} tilt={i % 2 ? 1.6 : -1.6} eager={i === 0} />
+            <Print
+              src={p.video}
+              poster={p.poster}
+              image={p.image}
+              alt={p.imageAlt}
+              tilt={i % 2 ? 1.6 : -1.6}
+              eager={i === 0}
+            />
             {p.sample && (
               <span className="nb-sample-stamp" aria-label="Sample project">
                 sample project
@@ -234,7 +239,7 @@ export function ProjectSpread({ p, i }) {
             <p className="nb-links">
               {p.links.live && (
                 <a href={p.links.live} target="_blank" rel="noreferrer" data-magnet="">
-                  see it live ↗
+                  {p.links.liveLabel || 'see it live ↗'}
                 </a>
               )}
               {p.links.code && (
