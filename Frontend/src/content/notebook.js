@@ -9,6 +9,8 @@ import cursorZooPoster from '../assets/videos/cursor-zoo-poster.jpg'
 import offHoursVideo from '../assets/videos/off-hours.mp4'
 import offHoursPoster from '../assets/videos/off-hours-poster.jpg'
 import lmsFindsVideo from '../assets/videos/lms-finds.mp4'
+import nameThatPartVideo from '../assets/videos/name-that-part.mp4'
+import nameThatPartPoster from '../assets/videos/name-that-part-poster.jpg'
 import lmsFindsPoster from '../assets/videos/lms-finds-poster.jpg'
 import internQuestImage from '../assets/images/internquest-signin.jpg'
 // The résumé lives in /resume at the repo root; the site always ships that same file
@@ -109,10 +111,44 @@ export const WORK_NOTE =
   'These are sample projects, placeholders while I build my own. I didn’t make them for real clients, so I’m not going to pretend I did.'
 
 
-// doodle: which hand-drawn wireframe sits beside the project ('zoo' | 'hoodie' | 'lookbook' | 'shelf' | 'portrait')
+// doodle: which hand-drawn wireframe sits beside the project ('zoo' | 'hoodie' | 'lookbook' | 'shelf' | 'portrait' | 'tag')
 // Optional on real projects: inside (what's in it), built (how it's built), links { code, live, liveLabel }.
 // No video yet? Leave video out and set image instead; it shows as a still print.
 export const PROJECTS = [
+  {
+    id: 'name-that-part',
+    title: 'Name That Part',
+    sample: false,
+    status: 'personal project',
+    type: 'Learning site · full stack',
+    video: nameThatPartVideo,
+    poster: nameThatPartPoster,
+    summary:
+      'A site that teaches the name of every part of an app, from the button on the screen to the database behind it. Hover anything and it tells you what it’s called.',
+    body: 'Each layer of an app is one live screen. The Frontend screen is Shopco, a working shop admin: the filters filter, search searches and the modal really adds a product. Hover, Tab to or tap any piece and an orange outline names it, with a plain-English definition and a ready-to-copy “Tell your agent” instruction.',
+    inside: [
+      'Frontend: Shopco, a working shop admin with 17 components, from tabs and sliders to modals and toasts',
+      'API: send a request and switch between 201, 400, 401, 404 and 500 responses',
+      'Backend, Database, Hosting & Tools: live panels to run, like the same SQL query with and without an index',
+      'Every term: a definition, a “Tell your agent” instruction and a vague-vs-precise example',
+      'Quiz: built from the same terms; scores stay in your browser',
+      'Browser extension: the same hover labels on any website, in Chrome or Edge',
+    ],
+    built: [
+      'React with Vite, Tailwind CSS and Framer Motion for the site.',
+      'An Express API that only reads, with Helmet, CORS checks and rate limiting.',
+      'PostgreSQL through Prisma: 202 terms on 39 boards, loaded from seed files that are checked first.',
+      'Database on Supabase with Row Level Security; site and API hosted on Vercel.',
+      'Every part on screen is tagged with its name, and naming works by mouse, keyboard and touch.',
+    ],
+    stack: ['React', 'Express', 'PostgreSQL', 'Prisma', 'Supabase', 'Tailwind CSS'],
+    notes: ['hover anything → its name', 'copy the exact instruction'],
+    doodle: 'tag',
+    links: {
+      code: 'https://github.com/Justine1193/Name-That-Part',
+      live: 'https://namethatpart-amber.vercel.app/learn/frontend',
+    },
+  },
   {
     id: 'cursor-zoo',
     title: 'Cursor Zoo',

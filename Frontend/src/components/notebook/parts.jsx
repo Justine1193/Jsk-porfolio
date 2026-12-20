@@ -117,6 +117,14 @@ const DOODLES = {
     'M95 140 h60 l8 30 h-76 z',
     'M206 22 h32 v22 h-32 l-9 -11 z M209 33 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0',
   ],
+  tag: [
+    // a button with a name tag hanging over it, and the cursor that hovered it
+    'M52 100 h106 a12 12 0 0 1 12 12 v16 a12 12 0 0 1 -12 12 h-106 a12 12 0 0 1 -12 -12 v-16 a12 12 0 0 1 12 -12 z',
+    'M68 121 q10 -6 20 0 t20 0 t20 0',
+    'M64 40 h70 l14 14 l-14 14 h-70 z M74 54 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0',
+    'M100 68 v30',
+    'M180 126 l0 40 l10 -10 l8 18 l8 -4 l-8 -18 l14 0 z',
+  ],
   zoo: [
     // a snake chasing a cursor, past a berry
     'M20 150 C 50 110, 80 180, 110 140 S 160 100, 178 96',
